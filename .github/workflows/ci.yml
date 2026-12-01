@@ -37,3 +37,5 @@ jobs:
       - run: npm test
       - run: npm run secret-scan
       - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:e2e
