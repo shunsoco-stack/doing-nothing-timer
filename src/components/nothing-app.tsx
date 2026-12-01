@@ -71,6 +71,14 @@ export function NothingApp() {
   const [toast, setToast] = useState("");
   const focusRef = useRef<HTMLHeadingElement>(null);
   const quiet = timer.phase === "running" || timer.phase === "preparing";
+  const screen = quiet
+    ? timer.phase
+    : view === "records"
+      ? "records"
+      : timer.phase === "result" && timer.result
+        ? "result"
+        : "home";
+  const previousScreen = useRef("home");
   const isStrict = timer.mode === "strict";
   const ModeIcon = isStrict ? Shield : Leaf;
   const stats = getStats(timer.records, timer.now ?? 0);
@@ -78,13 +86,11 @@ export function NothingApp() {
     MESSAGES[Math.floor(timer.elapsedMs / 8_000) % MESSAGES.length];
 
   useEffect(() => {
-    if (
-      timer.phase === "result" ||
-      timer.phase === "running" ||
-      timer.phase === "preparing"
-    )
-      focusRef.current?.focus({ preventScroll: true });
-  }, [timer.phase]);
+    if (previousScreen.current === screen) return;
+    previousScreen.current = screen;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    focusRef.current?.focus({ preventScroll: true });
+  }, [screen]);
 
   useEffect(() => {
     if (!toast) return;
@@ -93,19 +99,8 @@ export function NothingApp() {
   }, [toast]);
 
   const selectView = (nextView: "timer" | "records") => {
+    if (nextView === view) window.scrollTo({ top: 0, behavior: "instant" });
     setView(nextView);
-    window.scrollTo({ top: 0, behavior: "instant" });
-    if (nextView === "records")
-      requestAnimationFrame(() =>
-        document
-          .getElementById("records-title")
-          ?.focus({ preventScroll: true }),
-      );
-  };
-
-  const start = () => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-    timer.start();
   };
 
   const exportCsv = () => {
@@ -331,8 +326,9 @@ export function NothingApp() {
                 : "3秒後に計測を開始します。"}
             </span>
           </section>
-        ) : view === "records" ? (
+        ) : screen === "records" ? (
           <RecordsPanel
+            headingRef={focusRef}
             records={timer.records}
             now={timer.now}
             onExport={exportCsv}
@@ -341,7 +337,7 @@ export function NothingApp() {
               selectView("timer");
             }}
           />
-        ) : timer.phase === "result" && timer.result ? (
+        ) : screen === "result" && timer.result ? (
           <section
             className="result-view view-enter"
             aria-labelledby="result-title"
@@ -406,7 +402,7 @@ export function NothingApp() {
               </div>
             )}
             <div className="result-actions">
-              <button className="primary-button" onClick={start}>
+              <button className="primary-button" onClick={timer.start}>
                 もう一度、何もしない
                 <RotateCcw size={16} />
               </button>
@@ -438,7 +434,7 @@ export function NothingApp() {
                 <span className="small-dot" />
                 THE ART OF DOING NOTHING
               </span>
-              <h1 id="home-title">
+              <h1 id="home-title" ref={focusRef} tabIndex={-1}>
                 何もしないを、
                 <br />
                 ちゃんとしよう。
@@ -457,7 +453,7 @@ export function NothingApp() {
             <div className="start-actions">
               <button
                 className="primary-button start-button"
-                onClick={start}
+                onClick={timer.start}
                 disabled={!timer.ready || Boolean(timer.activeElsewhere)}
               >
                 何もしないを開始

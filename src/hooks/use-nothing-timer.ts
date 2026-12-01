@@ -457,13 +457,6 @@ export function useNothingTimer() {
   }, [cancel, finish, reconcileStorage, update]);
 
   useEffect(() => {
-    if (phase !== "running" && phase !== "preparing") return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previousOverflow; };
-  }, [phase]);
-
-  useEffect(() => {
     if (!ready || phase === "running") return;
     let midnightTimer: ReturnType<typeof setTimeout>;
     const scheduleMidnight = () => {

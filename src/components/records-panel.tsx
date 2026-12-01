@@ -1,5 +1,6 @@
 "use client";
 
+import type { Ref } from "react";
 import {
   Check,
   CircleDot,
@@ -24,11 +25,13 @@ import {
 const achievementIcons = [Coffee, CircleDot, Leaf, Orbit];
 
 export function RecordsPanel({
+  headingRef,
   records,
   now,
   onExport,
   onStart,
 }: {
+  headingRef?: Ref<HTMLHeadingElement>;
   records: Session[];
   now: number | null;
   onExport: () => void;
@@ -55,7 +58,7 @@ export function RecordsPanel({
       <div className="records-heading">
         <div>
           <span className="eyebrow">YOUR NOTHING, ADDED UP.</span>
-          <h1 id="records-title" tabIndex={-1}>
+          <h1 id="records-title" ref={headingRef} tabIndex={-1}>
             積み重ねた、余白。
           </h1>
           <p>何もしていないのに、こんなに。</p>
